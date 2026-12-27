@@ -1,0 +1,4 @@
+# Guarda cada arquivo como foi escrito, sem trocar as quebras de linha.
+* -text
+*.cs diff=csharp
+*.png binary
