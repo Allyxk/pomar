@@ -119,10 +119,15 @@ namespace Pomar
             }
         }
 
-        /// <summary>Fora o fone, o aparelho com menos carga: e o unico que cabe na barra.</summary>
-        public Gadget Low
+        /// <summary>Para a barra: todos menos o fone, que tem lugar proprio. Se houver mais de cinco, os com menos carga.</summary>
+        public List<Gadget> Rest
         {
-            get { Gadget e = Ear, r = null; foreach (Gadget g in Packs) if (g != e && (r == null || g.Rank < r.Rank)) r = g; return r; }
+            get
+            {
+                Gadget e = Ear; List<Gadget> r = Packs; r.Remove(e);
+                while (r.Count > 5) { int full = 0; for (int i = 1; i < r.Count; i++) if (r[i].Rank > r[full].Rank) full = i; r.RemoveAt(full); }
+                return r;
+            }
         }
 
         // ---------- musica ----------
@@ -270,9 +275,9 @@ namespace Pomar
         {
             if (App.Demo || !Cfg.TopBar || !Cfg.TopEar) { PutHid(new List<Gadget>()); hidSeen = null; Thread.Sleep(5000); return; }
             if (FakeHid != null) { PutHid(FakeHid); Thread.Sleep(5000); return; }
-            // Olhar a lista e barato; perguntar a bateria, so de cinco em cinco minutos ou quando algo e ligado ou desligado.
+            // Olhar a lista e barato; perguntar a bateria, so de cinco em cinco minutos, quando algo e ligado ou desligado, ou logo se um aparelho nao respondeu.
             List<string> l = Hid.Paths(); l.Sort(StringComparer.Ordinal); string now = string.Join("|", l); bool full = false;
-            if (now != hidSeen || DateTime.UtcNow - hidAt > TimeSpan.FromMinutes(5) || hidAt > DateTime.UtcNow) { if (hidSeen != null && now != hidSeen) Thread.Sleep(2000); hidSeen = now; hidAt = DateTime.UtcNow; others = Hid.Read(l); full = true; }
+            if (now != hidSeen || DateTime.UtcNow - hidAt > (Hid.Missing ? TimeSpan.FromSeconds(25) : TimeSpan.FromMinutes(5)) || hidAt > DateTime.UtcNow) { if (hidSeen != null && now != hidSeen) Thread.Sleep(2000); hidSeen = now; hidAt = DateTime.UtcNow; others = Hid.Read(l); full = true; }
             // O controle liga e desliga sem mudar a lista; por isso e visto a cada meio minuto.
             if (full || padWake != Cfg.Ps4 || DateTime.UtcNow - padAt > TimeSpan.FromSeconds(25) || padAt > DateTime.UtcNow) { padWake = Cfg.Ps4; padAt = DateTime.UtcNow; pads = Ds4.Read(l, padWake); }
             List<Gadget> all = new List<Gadget>(others); all.AddRange(pads); PutHid(all);

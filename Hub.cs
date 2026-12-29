@@ -17,8 +17,8 @@ using System.Windows.Threading;
 [assembly: AssemblyTitle("Pomar")]
 [assembly: AssemblyProduct("Pomar")]
 [assembly: AssemblyDescription("Dock e barra superior para o Windows")]
-[assembly: AssemblyVersion("1.7.1.0")]
-[assembly: AssemblyFileVersion("1.7.1.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyFileVersion("1.8.0.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 namespace Pomar
@@ -26,7 +26,7 @@ namespace Pomar
     /// <summary>Entrada do programa: dock, instalador, desinstalador e vigia no mesmo .exe.</summary>
     public static class App
     {
-        public const string Version = "1.7.1";
+        public const string Version = "1.8.0";
         public const string Credit = "Feito via vibecoding com Claude Opus 5.6, pelo Allyck dos Santos.";
         public const string Notice = "Projeto independente, sem vínculo com Apple, Microsoft ou Anthropic. Oferecido como está, sem garantias.";
         public static string Id = "Pomar", Data;

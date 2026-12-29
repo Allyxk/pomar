@@ -46,7 +46,8 @@ Na primeira vez que ele abre, um tour rápido mostra o que dá para fazer. Para 
 ![O painel de Bluetooth com três aparelhos e a bateria de cada um](imagens/conexoes.png)
 
 - Lista os aparelhos Bluetooth conectados, com a bateria dos que a informam ao Windows. Nem todo aparelho informa.
-- Na barra aparecem o fone e o aparelho com menos carga. Clique na porcentagem para ver todos.
+- Na barra aparece a carga de cada aparelho, até seis. Clique na porcentagem para ver os nomes.
+- Um aparelho com adaptador USB que esteja dormindo continua com a última leitura, por até 12 horas.
 
 Nos aparelhos que o Windows não lê sozinho, depende da marca:
 
@@ -54,6 +55,7 @@ Nos aparelhos que o Windows não lê sozinho, depende da marca:
 | --- | --- |
 | Havit H2015 Pro | Testado. Se o programa do fabricante estiver aberto, ele pode ocupar o adaptador e impedir a leitura. |
 | Logitech com HID++ 2.0 | Mouses, teclados e outros que falam essa linguagem. A conversa foi testada num mouse com fio; a leitura da bateria, só com respostas simuladas. |
+| Mouses ATK e VXE com adaptador "NK mouse NANO dongle" (373B:1216) | Testado. Outros adaptadores ATK com a mesma linguagem estão na lista do Pomar, mas não foram testados. |
 | Aparelhos que seguem o padrão HID de bateria | Só testado com valores simulados. Poucos aparelhos com adaptador usam esse padrão. |
 | Controle de PS4 (DualShock 4) | Testado por Bluetooth, com o controle já no modo completo. Por cabo, só com respostas simuladas. Veja a observação abaixo. |
 | Outras marcas, com linguagem própria | Ainda não. |
@@ -120,7 +122,7 @@ O resultado fica na pasta `pronto`: `Pomar.exe` e `Instalar-Pomar.exe`. São o m
 | `Dock.cs` | A dock |
 | `TopBar.cs` | A barra superior e os painéis |
 | `Extras.cs` | Música e Bluetooth |
-| `Hid.cs`, `Fone.cs` | Bateria dos aparelhos que o Windows não lê: Logitech, padrão HID, controle de PS4 e Havit |
+| `Hid.cs`, `Fone.cs` | Bateria dos aparelhos que o Windows não lê: Logitech, ATK/VXE, padrão HID, controle de PS4 e Havit |
 | `Update.cs` | Procura e instala versões novas |
 | `Status.cs`, `Tray.cs`, `Bar.cs` | Som, rede e bateria; ícones dos programas; barra do Windows |
 | `Settings.cs`, `Tour.cs`, `Setup.cs` | Ajustes, tour e instalador |
@@ -142,6 +144,6 @@ O endereço do repositório fica em `Repo`, no `Update.cs`. Vazio, o Pomar não 
 ## Créditos
 
 - A leitura da bateria do Havit H2015 Pro segue o protocolo documentado por Felipe Mayer em [havit-2015pro-monitor](https://github.com/FelipeMayerDev/havit-2015pro-monitor), de licença MIT. O texto da licença está em [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
-- A conversa com aparelhos da Logitech segue a [documentação pública do HID++ 2.0](https://github.com/Logitech/cpg-docs). Os detalhes que faltam nela e o formato do controle de PS4 foram consultados nos drivers do Linux. Nenhum código foi copiado.
+- A conversa com aparelhos da Logitech segue a [documentação pública do HID++ 2.0](https://github.com/Logitech/cpg-docs). Os detalhes que faltam nela e o formato do controle de PS4 foram consultados nos drivers do Linux. O formato dos mouses ATK e VXE foi consultado na documentação do [OpenMouse](https://github.com/OpenMouse-Project/mouse-protocol) e do [HaloBattery](https://github.com/HeyOkay/HaloBattery/pull/350). Nenhum código foi copiado.
 - As imagens deste README usam dados de demonstração.
 - Os nomes e ícones de outros programas pertencem aos seus donos.

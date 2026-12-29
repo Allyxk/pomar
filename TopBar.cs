@@ -192,8 +192,7 @@ namespace Pomar
                 FormattedText i = Text("\uE7F6", true, 14, false, b), g = Text(ear == null ? "" : ear.Battery + "%", false, 12.5, false, ink); double gap = ear == null ? 0 : 6;
                 x = Slot(d, "fone", x, i.Width + gap + g.Width, soft, delegate(double q) { Center(d, i, q); Center(d, g, q + i.Width + gap); });
             }
-            Gadget low = cfg.TopEar ? more.Low : null;
-            if (low != null)
+            foreach (Gadget low in cfg.TopEar ? more.Rest : new List<Gadget>())
             {
                 Brush b = low.Charging ? new SolidColorBrush(Color.FromRgb(52, 199, 89)) : low.Rank <= 20 ? new SolidColorBrush(Color.FromRgb(255, 69, 58)) : ink;
                 // Estimada: ~50%. Sem porcentagem: o nivel por extenso ou, carregando, so o icone verde.

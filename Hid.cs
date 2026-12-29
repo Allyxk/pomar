@@ -125,13 +125,15 @@ namespace Pomar
         static string KindOf(HidPort p) { return p.Page == 1 && p.Usage == 2 ? "mouse" : p.Page == 1 && p.Usage == 6 ? "teclado" : p.Page == 1 && (p.Usage == 4 || p.Usage == 5) ? "controle" : p.Page == 0x0B ? "fone" : ""; }
 
         // ---------- os dois juntos ----------
+        /// <summary>Um aparelho conhecido nao respondeu na ultima vez, em geral por estar dormindo: vale perguntar de novo logo.</summary>
+        public static bool Missing;
         class Kept { public Gadget G; public DateTime At; }
         static readonly Dictionary<string, Kept> kept = new Dictionary<string, Kept>();
 
-        /// <summary>Le todos os aparelhos. Um que esteja dormindo continua com a ultima leitura por uma hora.</summary>
+        /// <summary>Le todos os aparelhos. Um que esteja dormindo continua com a ultima leitura enquanto o adaptador estiver ligado, por ate doze horas.</summary>
         public static List<Gadget> Read(List<string> paths)
         {
-            Dictionary<string, List<HidPort>> all = new Dictionary<string, List<HidPort>>(); List<HidPort> ports = new List<HidPort>(); List<string> live = new List<string>();
+            Dictionary<string, List<HidPort>> all = new Dictionary<string, List<HidPort>>(); List<HidPort> ports = new List<HidPort>(); List<string> live = new List<string>(); bool missing = false;
             foreach (string s in paths)
             {
                 HidPort p = Describe(s); if (p == null || p.Bluetooth) continue;   // os Bluetooth ja vem do Windows
@@ -142,6 +144,8 @@ namespace Pomar
                 try
                 {
                     if (g.Value[0].Vid == 0x046D) using (LogiUsb u = LogiUsb.Open(g.Value)) if (u != null) { live.Add(g.Key + "|"); foreach (KeyValuePair<int, Gadget> x in Logi.Read(u, g.Value[0].Name)) Keep(g.Key + "|" + x.Key, x.Value); continue; }
+                    HidPort nk = g.Value.Find(Nk.Is);
+                    if (nk != null) { live.Add(g.Key + "|"); Gadget m = Nk.Read(nk); if (m == null) missing = true; else Keep(g.Key + "|", m); continue; }
                     foreach (HidPort p in g.Value)
                     {
                         // Fora: no-breaks (0x84) e telas de toque (0x0D), que declaram a bateria de uma caneta que pode nem existir.
@@ -153,13 +157,57 @@ namespace Pomar
                 }
                 catch (Exception e) { App.Log("aparelho " + g.Value[0].Vid.ToString("X4") + ":" + g.Value[0].Pid.ToString("X4") + ": " + e.Message); }
             }
-            List<Gadget> r = new List<Gadget>();
+            Missing = missing; List<Gadget> r = new List<Gadget>();
             foreach (string k in new List<string>(kept.Keys))
-                if (DateTime.UtcNow - kept[k].At > TimeSpan.FromHours(1) || !live.Exists(delegate(string s) { return k.StartsWith(s); })) kept.Remove(k); else r.Add(kept[k].G);
+                if (DateTime.UtcNow - kept[k].At > TimeSpan.FromHours(12) || !live.Exists(delegate(string s) { return k.StartsWith(s); })) kept.Remove(k);
+                else { if (DateTime.UtcNow - kept[k].At > TimeSpan.FromMinutes(11)) { Gadget o = kept[k].G; kept[k].G = new Gadget { Name = o.Name, Kind = o.Kind, Word = o.Word, Battery = o.Battery, Rough = o.Rough }; } r.Add(kept[k].G); }   // leitura antiga nao garante que ainda carrega
             return r;
         }
 
         static void Keep(string key, Gadget g) { kept[key] = new Kept { G = g, At = DateTime.UtcNow }; }
+    }
+
+    /// <summary>
+    /// Mouses da ATK e da VXE com adaptador "NK mouse NANO dongle" e parentes. So duas perguntas, que nao mudam nada no mouse: nivel (7) e carga (15).
+    /// Pedido: 08, soma, 72, 2, sequencia, 1 (o mouse, atras do adaptador), comando, 1. Resposta: 08 72 estado sequencia destino comando tamanho dados.
+    /// </summary>
+    public static class Nk
+    {
+        static readonly int[] Pids = { 0x1155, 0x11DC, 0x1216, 0x124F, 0x1290, 0x1291, 0x12AF, 0x12CD, 0x12D1, 0x12EA, 0x1302, 0x1315, 0x1332 };
+        static byte seq;
+        public static bool Is(HidPort p) { return p.Vid == 0x373B && p.Page == 0xFF05 && p.In == 64 && p.Out == 64 && Array.IndexOf(Pids, p.Pid) >= 0; }
+
+        /// <summary>Nulo se o mouse nao respondeu: dormindo, desligado ou longe.</summary>
+        public static Gadget Read(HidPort p)
+        {
+            SafeFileHandle h = Hid.CreateFile(p.Path, 0xC0000000, 3, IntPtr.Zero, 3, 0x40000000, IntPtr.Zero); if (h.IsInvalid) { h.Dispose(); return null; }
+            using (FileStream f = new FileStream(h, FileAccess.ReadWrite, 1, true))
+            {
+                int n = Ask(f, 7); if (n < 1 || n > 100) return null;   // zero: nenhuma fonte diz se e bateria vazia ou mouse dormindo
+                return new Gadget { Name = "Mouse sem fio", Kind = "mouse", Battery = n, Charging = Ask(f, 15) == 1 };
+            }
+        }
+
+        static int Ask(FileStream f, byte cmd)
+        {
+            byte[] q = Request(cmd, ++seq); byte[] b = new byte[64]; IAsyncResult r = f.BeginRead(b, 0, 64, null, null); f.Write(q, 0, q.Length);
+            System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew();
+            while (t.ElapsedMilliseconds < 1200)
+            {
+                if (!r.AsyncWaitHandle.WaitOne((int)Math.Max(1, 1200 - t.ElapsedMilliseconds))) return -1;
+                int v = Parse(b, f.EndRead(r), cmd); if (v >= 0) return v;
+                b = new byte[64]; r = f.BeginRead(b, 0, 64, null, null);   // aviso de outra coisa: continua ouvindo
+            }
+            return -1;
+        }
+
+        public static byte[] Request(byte cmd, byte seq)
+        {
+            byte[] q = new byte[64]; q[0] = 8; q[2] = 0x72; q[3] = 2; q[4] = seq; q[5] = 1; q[6] = cmd; q[7] = 1;
+            int sum = 0; for (int i = 2; i < 64; i++) sum += q[i]; q[1] = (byte)sum; return q;
+        }
+
+        public static int Parse(byte[] b, int n, byte cmd) { return n < 8 || b[0] != 8 || b[1] != 0x72 || b[2] != 0 || b[5] != cmd || b[6] < 1 ? -1 : b[7]; }
     }
 
     /// <summary>

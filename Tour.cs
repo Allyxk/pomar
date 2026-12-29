@@ -32,8 +32,8 @@ namespace Pomar
                 "\uE8B9", "Clique no nome para ver a capa e o artista." } },
             new Page { Pic = "conexoes", Title = "Bluetooth e baterias", Tips = new[] {
                 "\uE702", "Clique no ícone de Bluetooth para ver os aparelhos conectados.",
-                "\uE7F6", "A bateria aparece quando o aparelho a informa: por Bluetooth, ou pelo adaptador USB nos Logitech compatíveis e no headset Havit H2015 Pro.",
-                "\uE962", "Na barra cabem o fone e o aparelho com menos carga. Clique na porcentagem para ver todos." } },
+                "\uE7F6", "A bateria aparece quando o aparelho a informa: por Bluetooth, ou pelo adaptador USB em alguns Logitech, ATK, VXE e no Havit H2015 Pro.",
+                "\uE962", "Na barra aparece a carga de cada aparelho. Clique na porcentagem para ver os nomes." } },
             new Page { Pic = "ajustes", Title = "Do seu jeito", Tips = new[] {
                 "\uE713", "Clique na árvore, no canto da barra superior, ou com o botão direito num espaço vazio da dock, e escolha “Ajustes da dock…”.",
                 "\uE790", "Mude o tamanho, a ampliação, o tema e os monitores. Cada item da barra superior pode ser desligado.",
