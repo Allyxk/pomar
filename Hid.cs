@@ -31,7 +31,7 @@ namespace Pomar
         [DllImport("hid.dll")] static extern bool HidD_GetPreparsedData(SafeFileHandle h, out IntPtr p);
         [DllImport("hid.dll")] static extern bool HidD_FreePreparsedData(IntPtr p);
         [DllImport("hid.dll")] static extern bool HidD_GetProductString(SafeFileHandle h, byte[] b, int n);
-        [DllImport("hid.dll")] static extern bool HidD_GetFeature(SafeFileHandle h, byte[] b, int n);
+        [DllImport("hid.dll")] public static extern bool HidD_GetFeature(SafeFileHandle h, byte[] b, int n);
         [DllImport("hid.dll")] static extern bool HidD_GetInputReport(SafeFileHandle h, byte[] b, int n);
         [DllImport("hid.dll")] static extern int HidP_GetCaps(IntPtr p, ushort[] caps);
         [DllImport("hid.dll")] static extern int HidP_GetValueCaps(int type, byte[] caps, ref ushort n, IntPtr p);
@@ -160,6 +160,54 @@ namespace Pomar
         }
 
         static void Keep(string key, Gadget g) { kept[key] = new Kept { G = g, At = DateTime.UtcNow }; }
+    }
+
+    /// <summary>
+    /// Controle de PS4. No cabo, a bateria vem junto com os botoes. Por Bluetooth ele comeca num modo simples, sem ela;
+    /// um pedido o leva ao modo completo, onde fica ate ser desligado. So e feito se a pessoa ligar a opcao:
+    /// nesse modo, jogos de DirectInput deixam de ver o controle.
+    /// </summary>
+    public static class Ds4
+    {
+        static readonly Regex Mine = new Regex("054c[_&]pid[_&](05c4|09cc|0ba0)", RegexOptions.IgnoreCase);
+        public static bool Is(string path) { return Mine.IsMatch(path); }
+
+        /// <summary>Um controle por endereco. Os desligados, que o Windows continua listando, ficam de fora.</summary>
+        public static List<Gadget> Read(List<string> paths, bool wake)
+        {
+            List<Gadget> r = new List<Gadget>();
+            foreach (string s in paths) if (Is(s)) try { Gadget g = One(s, wake); if (g != null) r.Add(g); } catch (Exception e) { App.Log("controle de PS4: " + e.Message); }
+            return r;
+        }
+
+        static Gadget One(string path, bool wake)
+        {
+            HidPort p = Hid.Describe(path); if (p == null || p.Page != 1 || p.In < 64) return null;
+            SafeFileHandle h = Hid.CreateFile(path, 0x80000000, 3, IntPtr.Zero, 3, 0x40000000, IntPtr.Zero); if (h.IsInvalid) { h.Dispose(); return null; }   // outro programa pode te-lo reservado
+            using (FileStream f = new FileStream(h, FileAccess.Read, 1, true))
+            {
+                bool asked = false; System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew();
+                while (t.ElapsedMilliseconds < 2500)
+                {
+                    byte[] b = new byte[p.In]; IAsyncResult w = f.BeginRead(b, 0, b.Length, null, null);
+                    if (!w.AsyncWaitHandle.WaitOne(1000)) return null;
+                    int n = f.EndRead(w); Gadget g = Parse(b, n, p.Bluetooth, p.Pid == 0x0BA0); if (g != null) return g.Battery < 0 && !g.Charging ? null : g;
+                    if (!p.Bluetooth || b[0] != 1) continue;
+                    if (!wake) return null;
+                    if (!asked) { asked = true; byte[] q = new byte[Math.Max(p.Feature, 37)]; q[0] = 2; if (!Hid.HidD_GetFeature(h, q, q.Length)) return null; }
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Nulo se a mensagem nao traz a bateria. O controle conta de dez em dez; vale o meio da faixa.</summary>
+        public static Gadget Parse(byte[] b, int n, bool blue, bool dongle)
+        {
+            int at = blue ? 32 : 30; if (n < 64 || b[0] != (blue ? 0x11 : 1) || (blue && (b[1] & 0x80) == 0)) return null;
+            Gadget g = new Gadget { Name = "Controle de PS4", Kind = "controle" }; if (dongle && (b[at + 1] & 4) != 0) return g;   // adaptador sem controle
+            int v = b[at] & 15; bool cable = (b[at] & 16) != 0; if (v > 11) return g;
+            g.Charging = cable && v < 11; g.Battery = v >= 10 ? 100 : v * 10 + 5; g.Rough = v < 10; return g;
+        }
     }
 
     /// <summary>Por onde as mensagens da Logitech passam: o adaptador de verdade ou um de mentira, nos testes.</summary>

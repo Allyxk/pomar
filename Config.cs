@@ -10,7 +10,7 @@ namespace Pomar
     {
         public double Icon = 46, Zoom = 1.75, Tint = 0.40;
         public bool Magnify = true, HideBar = true, AllMonitors = true, Downloads = true, Trash = true, Labels = true;
-        public bool TopBar = true, TopApp = true, TopVolume = true, TopNet = true, TopBattery = true, TopDate = true, TopTray = true, TrayOpen = true, TopSong = true, TopBlue = true, TopEar = true;
+        public bool TopBar = true, TopApp = true, TopVolume = true, TopNet = true, TopBattery = true, TopDate = true, TopTray = true, TrayOpen = true, TopSong = true, TopBlue = true, TopEar = true, Ps4;
         public bool Updates = true; public string Noted = "";   // procurar versao nova; ultima versao ja avisada
         public bool Seen;   // o tour de boas-vindas ja apareceu
         public string Hide = "auto", Theme = "auto";
@@ -48,6 +48,7 @@ namespace Pomar
                     case "topo_musica": c.TopSong = on; break;
                     case "topo_bluetooth": c.TopBlue = on; break;
                     case "topo_fone": c.TopEar = on; break;
+                    case "controle_ps4": c.Ps4 = on; break;
                     case "topo_bandeja": c.TopTray = on; break;
                     case "bandeja_aberta": c.TrayOpen = on; break;
                     case "topo_data": c.TopDate = on; break;
@@ -152,6 +153,7 @@ namespace Pomar
             s.AppendLine("topo_musica=" + Yes(TopSong));
             s.AppendLine("topo_bluetooth=" + Yes(TopBlue));
             s.AppendLine("topo_fone=" + Yes(TopEar));
+            s.AppendLine("controle_ps4=" + Yes(Ps4));
             s.AppendLine("topo_bandeja=" + Yes(TopTray));
             s.AppendLine("bandeja_aberta=" + Yes(TrayOpen));
             s.AppendLine("topo_data=" + Yes(TopDate));

@@ -237,6 +237,7 @@ namespace Pomar
                 Toggle("Rede", null, cfg.TopNet, delegate(bool b) { cfg.TopNet = b; }),
                 Toggle("Bluetooth", null, cfg.TopBlue, delegate(bool b) { cfg.TopBlue = b; }),
                 Toggle("Bateria dos aparelhos", "Fone, mouse, teclado e controle sem fio, quando o aparelho informa a bateria. Na barra aparecem o fone e o aparelho com menos carga.", cfg.TopEar, delegate(bool b) { cfg.TopEar = b; }),
+                Toggle("Controle de PS4 por Bluetooth", "Para ler a bateria, muda o modo do controle até ele ser desligado. Alguns jogos podem deixar de reconhecê-lo; nesse caso, desligue aqui e reconecte o controle.", cfg.Ps4, delegate(bool b) { cfg.Ps4 = b; }),
                 Toggle("Bateria do computador", Hub.I.Sense.Now.Battery < 0 ? "Este computador não tem bateria, então nada aparece." : null, cfg.TopBattery, delegate(bool b) { cfg.TopBattery = b; }),
                 Toggle("Data ao lado da hora", null, cfg.TopDate, delegate(bool b) { cfg.TopDate = b; })), cfg.TopBar));
         }

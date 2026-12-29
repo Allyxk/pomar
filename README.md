@@ -48,16 +48,19 @@ Na primeira vez que ele abre, um tour rápido mostra o que dá para fazer. Para 
 - Lista os aparelhos Bluetooth conectados, com a bateria dos que a informam ao Windows. Nem todo aparelho informa.
 - Na barra aparecem o fone e o aparelho com menos carga. Clique na porcentagem para ver todos.
 
-Nos aparelhos sem fio com adaptador USB, a leitura depende da marca:
+Nos aparelhos que o Windows não lê sozinho, depende da marca:
 
 | Aparelho | Situação |
 | --- | --- |
 | Havit H2015 Pro | Testado. Se o programa do fabricante estiver aberto, ele pode ocupar o adaptador e impedir a leitura. |
 | Logitech com HID++ 2.0 | Mouses, teclados e outros que falam essa linguagem. A conversa foi testada num mouse com fio; a leitura da bateria, só com respostas simuladas. |
 | Aparelhos que seguem o padrão HID de bateria | Só testado com valores simulados. Poucos aparelhos com adaptador usam esse padrão. |
+| Controle de PS4 (DualShock 4) | Testado por Bluetooth, com o controle já no modo completo. Por cabo, só com respostas simuladas. Veja a observação abaixo. |
 | Outras marcas, com linguagem própria | Ainda não. |
 
-Quando o aparelho não informa a bateria, o Pomar não mostra nada. Alguns aparelhos da Logitech informam só a tensão; nesses, a porcentagem é uma estimativa e aparece com "~" na barra e "cerca de" no painel. Se você tem um aparelho que funcionou, ou que deveria e não funcionou, conte numa issue com a marca e o modelo.
+**Controle de PS4 por Bluetooth:** ele começa num modo simples, que não envia a bateria. O Pomar a mostra quando um jogo ou a Steam já o colocou no modo completo. Para vê-la sempre, ligue **Ajustes > Barra superior > Controle de PS4 por Bluetooth**. Vem desligado porque, no modo completo, jogos que usam DirectInput podem deixar de reconhecer o controle até ele ser reconectado.
+
+Quando o aparelho não informa a bateria, o Pomar não mostra nada. Alguns aparelhos da Logitech informam só a tensão, e o controle de PS4 conta de dez em dez; nesses, a porcentagem é uma estimativa e aparece com "~" na barra e "cerca de" no painel. Se você tem um aparelho que funcionou, ou que deveria e não funcionou, conte numa issue com a marca e o modelo.
 
 ### Ajustes
 
@@ -117,7 +120,7 @@ O resultado fica na pasta `pronto`: `Pomar.exe` e `Instalar-Pomar.exe`. São o m
 | `Dock.cs` | A dock |
 | `TopBar.cs` | A barra superior e os painéis |
 | `Extras.cs` | Música e Bluetooth |
-| `Hid.cs`, `Fone.cs` | Bateria dos aparelhos com adaptador USB: Logitech, padrão HID e Havit |
+| `Hid.cs`, `Fone.cs` | Bateria dos aparelhos que o Windows não lê: Logitech, padrão HID, controle de PS4 e Havit |
 | `Update.cs` | Procura e instala versões novas |
 | `Status.cs`, `Tray.cs`, `Bar.cs` | Som, rede e bateria; ícones dos programas; barra do Windows |
 | `Settings.cs`, `Tour.cs`, `Setup.cs` | Ajustes, tour e instalador |
@@ -139,6 +142,6 @@ O endereço do repositório fica em `Repo`, no `Update.cs`. Vazio, o Pomar não 
 ## Créditos
 
 - A leitura da bateria do Havit H2015 Pro segue o protocolo documentado por Felipe Mayer em [havit-2015pro-monitor](https://github.com/FelipeMayerDev/havit-2015pro-monitor), de licença MIT. O texto da licença está em [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
-- A conversa com aparelhos da Logitech segue a [documentação pública do HID++ 2.0](https://github.com/Logitech/cpg-docs) e detalhes do protocolo observados no driver do Linux. Nenhum código foi copiado.
+- A conversa com aparelhos da Logitech segue a [documentação pública do HID++ 2.0](https://github.com/Logitech/cpg-docs). Os detalhes que faltam nela e o formato do controle de PS4 foram consultados nos drivers do Linux. Nenhum código foi copiado.
 - As imagens deste README usam dados de demonstração.
 - Os nomes e ícones de outros programas pertencem aos seus donos.

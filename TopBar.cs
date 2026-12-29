@@ -439,7 +439,7 @@ namespace Pomar
             {
                 Title2("Bluetooth"); Wireless air = Hub.I.More.Air;
                 if (!air.BlueOn || air.Linked.Count == 0) body.Children.Add(Ui.Text(air.BlueOn ? "Ligado, nenhum aparelho conectado." : "Desligado", 12.5, "Sub", false));
-                else foreach (Gadget g in air.Linked) body.Children.Add(Device(g));
+                else foreach (Gadget g in Hub.I.More.Blue) body.Children.Add(Device(g));
                 Link("Ajustes de Bluetooth…", "ms-settings:bluetooth");
             }
             else if (Id == "fone" || Id == "aparelho")
